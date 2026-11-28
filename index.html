@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
+  <title>Agrawal — Client, Vendor & Invoice Management</title>
+  
+  <!-- Google Fonts: DM Sans (All Weights for English) & Poppins Regular (400 for Hindi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Poppins:wght@400&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Supabase JS Client via CDN (Zero build tools needed!) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Chart.js via CDN for Executive Visual Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- ================= TOP NAVBAR ================= -->
+  <header class="top-navbar no-print">
+    <div class="top-nav-container">
+      <div class="brand-group">
+        <div class="brand-mark"></div>
+        <div class="brand-text-block">
+          <span class="brand-name" id="nav-brand-name">Agrawal Stationery & Printers</span>
+          <span class="brand-tagline" id="nav-brand-tagline">शासकीय आर्डर सप्लायर्स</span>
+        </div>
+        <span class="badge-tag">Management Portal</span>
+      </div>
+
+      <div class="top-nav-actions">
+        <!-- Supabase Cloud Connection Dot -->
+        <div class="cloud-status-badge" id="nav-cloud-status" title="Database Connection Status">
+          <span class="status-dot"></span>
+          <span class="status-label">Local Storage</span>
+        </div>
+
+        <!-- Global Language Switcher (Segmented Pill) -->
+        <div class="nav-lang-segmented" id="nav-lang-segmented" role="group" aria-label="Typing Language" title="Switch Input Language (Ctrl+G)">
+          <button type="button" class="lang-seg-btn active" data-lang="en" id="btn-lang-en">EN</button>
+          <button type="button" class="lang-seg-btn" data-lang="hi" id="btn-lang-hi">कृती देव</button>
+        </div>
+
+        <!-- Kruti Dev Keyboard Guide Button -->
+        <button id="btn-kd-guide" class="icon-button" aria-label="Kruti Dev Keyboard Guide" title="कृती देव कीबोर्ड गाइड (Kruti Dev Guide)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/>
+          </svg>
+        </button>
+
+        <!-- Global Settings Trigger Button -->
+        <button id="open-settings-btn" class="icon-button" aria-label="Open Global Settings" title="Global Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT PAGES (5 PRIMARY TABS + SUB-VIEWS) ================= -->
+  <main class="main-content">
+    
+    <!-- ================= 1. EXECUTIVE ANALYTICS DASHBOARD ================= -->
+    <section id="page-main-home" class="page-view active">
+      <div class="content-card">
+        
+        <!-- Header -->
+        <div class="page-header">
+          <div class="header-top-row">
+            <div>
+              <div class="category-pill accent-pill">Financial Overview</div>
+              <h1 class="page-title" id="home-headline">Main Dashboard</h1>
+              <p class="page-description" id="home-tagline">Monitor sales, track cash collections, and review overall financial performance.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics Control Toolbar: Single Continuous Horizontal Plane -->
+        <div class="analytics-toolbar">
+          <div class="analytics-toolbar-inner">
+            <span class="analytics-toolbar-label">Period:</span>
+            
+            <div class="pill-group" id="analytics-period-pills">
+              <button type="button" class="pill-btn active" data-period="all" onclick="setAnalyticsPeriod('all')">All Time</button>
+              <button type="button" class="pill-btn" data-period="fy" onclick="setAnalyticsPeriod('fy')" id="btn-period-fy">This FY</button>
+              <button type="button" class="pill-btn" data-period="6m" onclick="setAnalyticsPeriod('6m')">Last 6 Months</button>
+              <button type="button" class="pill-btn" data-period="1m" onclick="setAnalyticsPeriod('1m')">This Month</button>
+              <button type="button" class="pill-btn" data-period="custom" onclick="setAnalyticsPeriod('custom')">Custom Range</button>
+            </div>
+
+            <!-- Custom Date Range Bar (Inline seamlessly in the same horizontal plane) -->
+            <div class="custom-date-bar" id="custom-date-bar" style="display: none;">
+              <span class="custom-date-divider" aria-hidden="true"></span>
+              <div class="date-input-group">
+                <label for="analytics-date-from">From</label>
+                <input type="date" id="analytics-date-from" class="form-input-sm" onchange="validateCustomDateInputs()">
+              </div>
+              <div class="date-input-group">
+                <label for="analytics-date-to">To</label>
+                <input type="date" id="analytics-date-to" class="form-input-sm" onchange="validateCustomDateInputs()">
+              </div>
+              <button type="button" class="pill-btn pill-btn-apply" onclick="applyCustomDateRange()">Apply</button>
+              <button type="button" class="pill-btn pill-btn-reset" onclick="resetCustomDateRange()">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Executive KPI Metric Cards (Simplified for Business Operations) -->
+        <div class="kpi-grid analytics-kpis">
+          <!-- 1. Total Sales -->
+          <div class="kpi-card revenue-card">
+            <div class="kpi-card-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Total Sales</span>
+                <span class="kpi-hindi-tag">कुल बिक्री</span>
+              </div>
+              <span class="kpi-icon">🏷️</span>
+            </div>
+            <div class="kpi-value" id="kpi-client-revenue">₹0.00</div>
+            <div class="kpi-footer-row">
+              <span class="kpi-sub" id="kpi-client-count">0 Invoices Issued</span>
+            </div>
+          </div>
+
+          <!-- 2. Money Received -->
+          <div class="kpi-card cash-card">
+            <div class="kpi-card-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Money Received</span>
+                <span class="kpi-hindi-tag">प्राप्त राशि</span>
+              </div>
+              <span class="kpi-icon">💵</span>
+            </div>
+            <div class="kpi-value text-success" id="kpi-client-collected">₹0.00</div>
+            <div class="kpi-footer-row">
+              <span class="trend-badge badge-success" id="kpi-recovery-rate">0% Settled</span>
+            </div>
+          </div>
+
+          <!-- 3. Customer Due (Market Outstanding) -->
+          <div class="kpi-card receivable-card">
+            <div class="kpi-card-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Customer Due</span>
+                <span class="kpi-hindi-tag tag-accent">लेना बाकी (उधारी)</span>
+              </div>
+              <span class="kpi-icon">⏳</span>
+            </div>
+            <div class="kpi-value text-accent" id="kpi-client-pending">₹0.00</div>
+            <div class="kpi-footer-row">
+              <span class="kpi-sub" id="kpi-client-pending-sub">Market Outstanding</span>
+            </div>
+          </div>
+
+          <!-- 4. Total Purchases -->
+          <div class="kpi-card expense-card">
+            <div class="kpi-card-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Total Purchases</span>
+                <span class="kpi-hindi-tag">कुल खरीदारी</span>
+              </div>
+              <span class="kpi-icon">📦</span>
+            </div>
+            <div class="kpi-value" id="kpi-vendor-expense">₹0.00</div>
+            <div class="kpi-footer-row">
+              <span class="kpi-sub" id="kpi-vendor-count">0 Supplier Bills</span>
+            </div>
+          </div>
+
+          <!-- 5. Supplier Due (Payable to Vendors) -->
+          <div class="kpi-card payable-card">
+            <div class="kpi-card-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Supplier Due</span>
+                <span class="kpi-hindi-tag tag-warning">देना बाकी</span>
+              </div>
+              <span class="kpi-icon">📤</span>
+            </div>
+            <div class="kpi-value text-warning" id="kpi-vendor-pending">₹0.00</div>
+            <div class="kpi-footer-row">
+              <span class="kpi-sub" id="kpi-vendor-pending-sub">Pending to Vendors</span>
+            </div>
+          </div>
+
+          <!-- 6. Estimated Profit -->
+          <div class="kpi-card profit-card">
+            <div class="kpi-card-header">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Estimated Profit</span>
+                <span class="kpi-hindi-tag tag-profit">शुद्ध मुनाफा</span>
+              </div>
+              <span class="kpi-icon">💰</span>
+            </div>
+            <div class="kpi-value" id="kpi-net-profit">₹0.00</div>
+            <div class="kpi-footer-row">
+              <span class="trend-badge" id="kpi-margin-pct">Sales − Purchases</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Charts Grid: Revenue Trajectory (Wide) + Receivables Health Donut (Narrow) -->
+        <div class="analytics-grid-row grid-split-70-30">
+          <!-- Chart 1: Revenue, Expenses & Net Profit Trend -->
+          <div class="sub-panel chart-panel">
+            <div class="sub-panel-header">
+              <div>
+                <h3 class="panel-title">Revenue, Expenses & Profit Trajectory</h3>
+                <p class="panel-subtitle">Monthly trajectory of billed customer sales vs supplier purchases and net operating margin</p>
+              </div>
+              <div class="chart-legend-pills" id="legend-revenue-trend">
+                <span class="legend-pill" style="--dot-color: #09090b;"><span class="dot"></span>Sales</span>
+                <span class="legend-pill" style="--dot-color: #a1a1aa;"><span class="dot"></span>Expenses</span>
+                <span class="legend-pill" style="--dot-color: #ff5a00;"><span class="dot"></span>Profit</span>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap chart-canvas-lg">
+              <canvas id="chart-revenue-trend"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Receivables Health Donut -->
+          <div class="sub-panel chart-panel">
+            <div class="sub-panel-header">
+              <div>
+                <h3 class="panel-title">Receivables Health</h3>
+                <p class="panel-subtitle">Settlement distribution across all issued client bills</p>
+              </div>
+            </div>
+            <div class="donut-container-wrap">
+              <div class="chart-canvas-wrap chart-canvas-donut">
+                <canvas id="chart-receivables-status"></canvas>
+                <div class="donut-metric-center">
+                  <span class="metric-big" id="donut-center-pct">0%</span>
+                  <span class="metric-caption">Settled</span>
+                </div>
+              </div>
+              <div class="donut-stats-list" id="donut-status-breakdown">
+                <div class="donut-stat-item">
+                  <div class="stat-indicator paid"></div>
+                  <div class="stat-meta">
+                    <span class="stat-name">Fully Paid</span>
+                    <strong class="stat-val" id="donut-val-paid">₹0.00</strong>
+                  </div>
+                </div>
+                <div class="donut-stat-item">
+                  <div class="stat-indicator partial"></div>
+                  <div class="stat-meta">
+                    <span class="stat-name">Partially Paid</span>
+                    <strong class="stat-val" id="donut-val-partial">₹0.00</strong>
+                  </div>
+                </div>
+                <div class="donut-stat-item">
+                  <div class="stat-indicator unpaid"></div>
+                  <div class="stat-meta">
+                    <span class="stat-name">Unpaid (Due)</span>
+                    <strong class="stat-val" id="donut-val-unpaid">₹0.00</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Visual Grid: Cash Flow Velocity + GST Liability Matrix -->
+        <div class="analytics-grid-row grid-split-50-50">
+          <!-- Chart 3: Realized Cash Flow Velocity -->
+          <div class="sub-panel chart-panel">
+            <div class="sub-panel-header">
+              <div>
+                <h3 class="panel-title">Realized Cash Flow Velocity</h3>
+                <p class="panel-subtitle">Actual cash collections from clients vs disbursements to vendors over time</p>
+              </div>
+              <div class="chart-legend-pills">
+                <span class="legend-pill" style="--dot-color: #16a34a;"><span class="dot"></span>Cash Inflow</span>
+                <span class="legend-pill" style="--dot-color: #dc2626;"><span class="dot"></span>Cash Outflow</span>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap chart-canvas-md">
+              <canvas id="chart-cashflow-velocity"></canvas>
+            </div>
+          </div>
+
+          <!-- Card 4: GST Tax Position & ITC Balance Matrix -->
+          <div class="sub-panel chart-panel">
+            <div class="sub-panel-header">
+              <div>
+                <h3 class="panel-title">GST Tax Position & ITC Balance</h3>
+                <p class="panel-subtitle">Output GST liability vs Input Tax Credit (ITC) offset matrix</p>
+              </div>
+              <span class="badge-tag" id="gst-matrix-status-pill">Liability Analysis</span>
+            </div>
+
+            <div class="gst-matrix-content">
+              <!-- Split Output vs Input Box -->
+              <div class="gst-comparison-row">
+                <div class="gst-metric-box output-box">
+                  <div class="gst-box-label">Output GST Collected (Sales)</div>
+                  <div class="gst-box-val" id="gst-output-total">₹0.00</div>
+                  <div class="gst-box-detail">CGST: <span id="gst-output-cgst">₹0.00</span> | SGST: <span id="gst-output-sgst">₹0.00</span></div>
+                </div>
+
+                <div class="gst-comparison-divider">VS</div>
+
+                <div class="gst-metric-box input-box">
+                  <div class="gst-box-label">Input Tax Credit (Purchases)</div>
+                  <div class="gst-box-val text-success" id="gst-input-total">₹0.00</div>
+                  <div class="gst-box-detail">CGST: <span id="gst-input-cgst">₹0.00</span> | SGST: <span id="gst-input-sgst">₹0.00</span></div>
+                </div>
+              </div>
+
+              <!-- Offset Progress Bar -->
+              <div class="gst-offset-section">
+                <div class="gst-offset-header">
+                  <span>ITC Credit Utilization</span>
+                  <span id="gst-offset-ratio">0% Offset</span>
+                </div>
+                <div class="progress-bar-track">
+                  <div class="progress-bar-fill" id="gst-offset-bar" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <!-- Net Result Banner -->
+              <div class="gst-net-summary-banner" id="gst-net-banner">
+                <div class="banner-icon" id="gst-banner-icon">⚖️</div>
+                <div class="banner-info">
+                  <div class="banner-title" id="gst-banner-title">Net GST Balance</div>
+                  <div class="banner-desc" id="gst-banner-desc">Calculated across all settled and pending vouchers in this period.</div>
+                </div>
+                <div class="banner-amount" id="gst-banner-amount">₹0.00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance & Concentration Grid: Top 5 Clients & Top 5 Vendors -->
+        <div class="analytics-grid-row grid-split-50-50">
+          <!-- Top 5 Clients by Revenue -->
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <div>
+                <h3 class="panel-title">Top 5 Revenue Clients</h3>
+                <p class="panel-subtitle">Highest volume client accounts and contribution share</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('page-client-management')">Directory →</button>
+            </div>
+            <div class="ranking-list" id="analytics-top-clients">
+              <div class="text-center text-muted" style="padding: 24px 0;">No client transaction data yet.</div>
+            </div>
+          </div>
+
+          <!-- Top 5 Vendors by Spend -->
+          <div class="sub-panel">
+            <div class="sub-panel-header">
+              <div>
+                <h3 class="panel-title">Top 5 Vendor Procurement Spend</h3>
+                <p class="panel-subtitle">Major supplier channels by procurement volume</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('page-vendor-management')">Directory →</button>
+            </div>
+            <div class="ranking-list" id="analytics-top-vendors">
+              <div class="text-center text-muted" style="padding: 24px 0;">No vendor purchase data yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Company Summary Badge Panel -->
+        <div class="company-badge-panel" style="margin-top: 32px;">
+          <div class="badge-item">
+            <span class="badge-label">Company</span>
+            <span class="badge-value" id="summary-company">Agrawal Stationery & Printers</span>
+          </div>
+          <div class="badge-item">
+            <span class="badge-label">GSTIN</span>
+            <span class="badge-value" id="summary-gstin">23AHUPA8808P1ZQ</span>
+          </div>
+          <div class="badge-item">
+            <span class="badge-label">Contact</span>
+            <span class="badge-value" id="summary-contact">94065 50160</span>
+          </div>
+          <div class="badge-item">
+            <span class="badge-label">Registered Bank</span>
+            <span class="badge-value" id="summary-bank">BANK OF BARODA</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= 2. CLIENT MANAGEMENT ================= -->
+    <section id="page-client-management" class="page-view">
+      <div class="content-card">
+        
+        <div class="page-header">
+          <div class="header-top-row">
+            <div>
+              <div class="category-pill">Customer Directory</div>
+              <h1 class="page-title">Client Management</h1>
+              <p class="page-description">Onboard customers, search keywords, audit accounts, and view dedicated ledgers.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" onclick="openClientModal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add Client
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Search Toolbar -->
+          <div class="table-toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="client-search-input" placeholder="Search by name, unique keyword, mobile, or GSTIN..." oninput="filterClients()">
+            </div>
+            <div class="toolbar-stats" id="client-count-badge">0 Clients Registered</div>
+          </div>
+        </div>
+
+        <!-- Clients Directory Table -->
+        <div class="table-wrapper">
+          <table class="data-table" id="clients-table">
+            <thead>
+              <tr>
+                <th width="12%">Keyword</th>
+                <th width="24%">Client / Firm Name</th>
+                <th width="16%">Contact Person</th>
+                <th width="14%">Mobile</th>
+                <th width="14%">GSTIN</th>
+                <th width="12%" class="text-right">Outstanding</th>
+                <th width="8%" class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clients-tbody">
+              <tr><td colspan="7" class="text-center text-muted">Loading clients directory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= 3. CLIENT DASHBOARD (INVOICES & ANALYTICS) ================= -->
+    <section id="page-client-dashboard" class="page-view">
+      <div class="content-card">
+        
+        <div class="page-header">
+          <div class="header-top-row">
+            <div>
+              <div class="category-pill accent-pill">Sales & Receivables</div>
+              <h1 class="page-title">Client Dashboard</h1>
+              <p class="page-description">Create digital paper invoices, monitor revenue collections, and track payment status.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" onclick="openInvoiceBuilder('client')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Create Client Invoice
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Analytics Metric Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Total Sales</span>
+                <span class="kpi-hindi-tag">कुल बिक्री</span>
+              </div>
+              <span class="kpi-value" id="client-dash-total-sales">₹0.00</span>
+              <span class="kpi-sub">Total Invoiced to Clients</span>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Money Received</span>
+                <span class="kpi-hindi-tag">प्राप्त राशि</span>
+              </div>
+              <span class="kpi-value text-success" id="client-dash-total-paid">₹0.00</span>
+              <span class="kpi-sub">Settled Collections</span>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Customer Due</span>
+                <span class="kpi-hindi-tag tag-accent">लेना बाकी (उधारी)</span>
+              </div>
+              <span class="kpi-value text-accent" id="client-dash-total-due">₹0.00</span>
+              <span class="kpi-sub">Pending Market Recovery</span>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Total Invoices</span>
+                <span class="kpi-hindi-tag">कुल बिल</span>
+              </div>
+              <span class="kpi-value" id="client-dash-total-invoices">0</span>
+              <span class="kpi-sub">Issued Client Bills</span>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="table-toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="client-invoice-search" placeholder="Search by invoice no, client name, order no..." oninput="filterClientInvoices()">
+            </div>
+            <div class="filter-pills" id="client-invoice-status-filters">
+              <button class="pill-btn active" data-status="all" onclick="setClientInvoiceFilter('all')">All Invoices</button>
+              <button class="pill-btn" data-status="unpaid" onclick="setClientInvoiceFilter('unpaid')">Unpaid</button>
+              <button class="pill-btn" data-status="partially_paid" onclick="setClientInvoiceFilter('partially_paid')">Partial</button>
+              <button class="pill-btn" data-status="paid" onclick="setClientInvoiceFilter('paid')">Paid</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Invoices Table -->
+        <div class="table-wrapper">
+          <table class="data-table" id="client-invoices-table">
+            <thead>
+              <tr>
+                <th width="12%">Invoice No</th>
+                <th width="10%">Date</th>
+                <th width="10%">Order No</th>
+                <th width="24%">Client / Party Name</th>
+                <th width="12%" class="text-right">Taxable</th>
+                <th width="12%" class="text-right">Grand Total</th>
+                <th width="10%" class="text-center">Status</th>
+                <th width="10%" class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="client-invoices-tbody">
+              <tr><td colspan="8" class="text-center text-muted">No client invoices found.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= 4. VENDOR MANAGEMENT ================= -->
+    <section id="page-vendor-management" class="page-view">
+      <div class="content-card">
+        
+        <div class="page-header">
+          <div class="header-top-row">
+            <div>
+              <div class="category-pill">Supplier Accounts</div>
+              <h1 class="page-title">Vendor Management</h1>
+              <p class="page-description">Maintain vendor profiles, track supply contracts, audit payables, and view statements.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" onclick="openVendorModal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add Vendor
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Search Toolbar -->
+          <div class="table-toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="vendor-search-input" placeholder="Search by name, unique keyword, mobile, or GSTIN..." oninput="filterVendors()">
+            </div>
+            <div class="toolbar-stats" id="vendor-count-badge">0 Vendors Registered</div>
+          </div>
+        </div>
+
+        <!-- Vendor Directory Table -->
+        <div class="table-wrapper">
+          <table class="data-table" id="vendors-table">
+            <thead>
+              <tr>
+                <th width="12%">Keyword</th>
+                <th width="24%">Vendor / Supplier Name</th>
+                <th width="16%">Contact Person</th>
+                <th width="14%">Mobile</th>
+                <th width="14%">GSTIN</th>
+                <th width="12%" class="text-right">Outstanding</th>
+                <th width="8%" class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="vendors-tbody">
+              <tr><td colspan="7" class="text-center text-muted">Loading vendor directory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= 5. VENDOR DASHBOARD (INVOICES & ANALYTICS) ================= -->
+    <section id="page-vendor-dashboard" class="page-view">
+      <div class="content-card">
+        
+        <div class="page-header">
+          <div class="header-top-row">
+            <div>
+              <div class="category-pill">Purchases & Payables</div>
+              <h1 class="page-title">Vendor Dashboard</h1>
+              <p class="page-description">Record vendor bills, monitor procurement expenses, and manage outbound payments.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" onclick="openInvoiceBuilder('vendor')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Create Vendor Invoice
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Analytics Metric Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Total Purchases</span>
+                <span class="kpi-hindi-tag">कुल खरीदारी</span>
+              </div>
+              <span class="kpi-value" id="vendor-dash-total-purchases">₹0.00</span>
+              <span class="kpi-sub">Total Billed by Suppliers</span>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Total Paid Out</span>
+                <span class="kpi-hindi-tag">भुगतान किया</span>
+              </div>
+              <span class="kpi-value text-success" id="vendor-dash-total-paid">₹0.00</span>
+              <span class="kpi-sub">Disbursed to Vendors</span>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Supplier Due</span>
+                <span class="kpi-hindi-tag tag-warning">देना बाकी</span>
+              </div>
+              <span class="kpi-value text-warning" id="vendor-dash-total-due">₹0.00</span>
+              <span class="kpi-sub">Pending to Pay Vendors</span>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label-group">
+                <span class="kpi-label">Total Vendor Bills</span>
+                <span class="kpi-hindi-tag">कुल वाउचर</span>
+              </div>
+              <span class="kpi-value" id="vendor-dash-total-invoices">0</span>
+              <span class="kpi-sub">Vendor Vouchers</span>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="table-toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="vendor-invoice-search" placeholder="Search by invoice no, vendor name, order no..." oninput="filterVendorInvoices()">
+            </div>
+            <div class="filter-pills" id="vendor-invoice-status-filters">
+              <button class="pill-btn active" data-status="all" onclick="setVendorInvoiceFilter('all')">All Invoices</button>
+              <button class="pill-btn" data-status="unpaid" onclick="setVendorInvoiceFilter('unpaid')">Unpaid</button>
+              <button class="pill-btn" data-status="partially_paid" onclick="setVendorInvoiceFilter('partially_paid')">Partial</button>
+              <button class="pill-btn" data-status="paid" onclick="setVendorInvoiceFilter('paid')">Paid</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vendor Invoices Table -->
+        <div class="table-wrapper">
+          <table class="data-table" id="vendor-invoices-table">
+            <thead>
+              <tr>
+                <th width="12%">Invoice No</th>
+                <th width="10%">Date</th>
+                <th width="10%">Order No</th>
+                <th width="24%">Vendor / Supplier Name</th>
+                <th width="12%" class="text-right">Taxable</th>
+                <th width="12%" class="text-right">Grand Total</th>
+                <th width="10%" class="text-center">Status</th>
+                <th width="10%" class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="vendor-invoices-tbody">
+              <tr><td colspan="8" class="text-center text-muted">No vendor invoices found.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= SUB-VIEW: DEDICATED LEDGER PROFILE (CLIENT / VENDOR) ================= -->
+    <section id="view-ledger" class="sub-view">
+      <div class="content-card">
+        
+        <!-- Ledger Header -->
+        <div class="ledger-header-nav no-print">
+          <div class="ledger-header-left">
+            <button class="btn btn-ghost btn-sm" onclick="closeLedgerView()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              Back to Directory
+            </button>
+            <div class="ledger-title-group">
+              <span class="category-pill" id="ledger-entity-type-badge">Client Ledger</span>
+              <h1 class="page-title" id="ledger-title-name">Party Name</h1>
+            </div>
+          </div>
+          
+          <div class="ledger-header-actions">
+            <button class="btn btn-primary" onclick="openPaymentModal()">+ Record Payment</button>
+            <button class="btn btn-secondary" onclick="window.print()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              Print Statement
+            </button>
+            <button class="btn btn-ghost" id="ledger-edit-btn" onclick="editCurrentLedgerParty()">Edit Profile</button>
+          </div>
+        </div>
+
+        <!-- 4-Column Balanced Ledger Metrics -->
+        <div class="kpi-grid" style="margin-bottom: 24px;">
+          <div class="kpi-card">
+            <span class="kpi-label" id="ledger-metric-label-billed">Total Invoiced</span>
+            <span class="kpi-value" id="ledger-total-billed">₹0.00</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label" id="ledger-metric-label-paid">Total Received</span>
+            <span class="kpi-value text-success" id="ledger-total-paid">₹0.00</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Outstanding Balance</span>
+            <span class="kpi-value text-accent" id="ledger-outstanding-balance">₹0.00</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Account Standing</span>
+            <span class="kpi-value" id="ledger-standing-badge" style="font-size: 18px;">Active</span>
+          </div>
+        </div>
+
+        <!-- 2-Column Details Dashboard -->
+        <div class="dual-grid" style="margin-bottom: 32px;">
+          <!-- Profile Card -->
+          <div class="sub-panel">
+            <h3 class="panel-title">Party Profile</h3>
+            <div class="profile-details-grid">
+              <div class="profile-row"><span class="p-label">Search Keyword:</span> <span class="p-val code-badge" id="ledger-info-keyword">-</span></div>
+              <div class="profile-row"><span class="p-label">Contact Person:</span> <span class="p-val" id="ledger-info-contact">-</span></div>
+              <div class="profile-row"><span class="p-label">Mobile:</span> <span class="p-val" id="ledger-info-mobile">-</span></div>
+              <div class="profile-row"><span class="p-label">Email:</span> <span class="p-val" id="ledger-info-email">-</span></div>
+              <div class="profile-row"><span class="p-label">GSTIN:</span> <span class="p-val" id="ledger-info-gstin">-</span></div>
+              <div class="profile-row"><span class="p-label">Billing Address:</span> <span class="p-val" id="ledger-info-address">-</span></div>
+              <div class="profile-row"><span class="p-label">Internal Notes:</span> <span class="p-val" id="ledger-info-notes">-</span></div>
+            </div>
+          </div>
+
+          <!-- Activity Breakdown -->
+          <div class="sub-panel">
+            <h3 class="panel-title">Account Activity</h3>
+            <div class="profile-details-grid">
+              <div class="profile-row"><span class="p-label">Total Invoices:</span> <span class="p-val" id="ledger-stat-invoices">0</span></div>
+              <div class="profile-row"><span class="p-label">Last Invoice Date:</span> <span class="p-val" id="ledger-stat-last-inv">-</span></div>
+              <div class="profile-row"><span class="p-label">Total Payment Entries:</span> <span class="p-val" id="ledger-stat-payments">0</span></div>
+              <div class="profile-row"><span class="p-label">Last Payment Date:</span> <span class="p-val" id="ledger-stat-last-pay">-</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statement of Accounts Table -->
+        <div class="sub-panel">
+          <div class="sub-panel-header">
+            <h3 class="panel-title">Statement of Accounts</h3>
+            <span class="text-muted text-sm">Chronological transactions and running balance</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table" id="ledger-statement-table">
+              <thead>
+                <tr>
+                  <th width="12%">Date</th>
+                  <th width="18%">Transaction Ref</th>
+                  <th width="12%">Type</th>
+                  <th width="14%" class="text-right">Charged (Debit)</th>
+                  <th width="14%" class="text-right">Received (Credit)</th>
+                  <th width="16%" class="text-right">Running Balance</th>
+                  <th width="14%">Status / Mode</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-statement-tbody">
+                <tr><td colspan="7" class="text-center text-muted">No transaction entries found for this ledger.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= SUB-VIEW: SKEUOMORPHIC DIGITAL PAPER INVOICE BUILDER ================= -->
+    <section id="view-invoice-builder" class="sub-view">
+      
+      <!-- Elevated Executive Header Toolbar Card (Hidden on Print) -->
+      <div class="invoice-toolbar-card no-print">
+        
+        <!-- Tier 1: Navigation, Breadcrumb & Primary Workflow Actions -->
+        <div class="toolbar-tier toolbar-tier-primary">
+          <div class="tier-left">
+            <button type="button" class="btn btn-ghost btn-sm btn-toolbar-back" onclick="closeInvoiceBuilder()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              Cancel & Back
+            </button>
+            <span class="toolbar-divider" aria-hidden="true"></span>
+            <div class="builder-status-badge" id="builder-status-badge">
+              <span class="badge-dot"></span>
+              <span id="builder-status-text">Client Invoice</span>
+            </div>
+          </div>
+
+          <div class="tier-right">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="printInvoice()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              Print A4 Bill
+            </button>
+            <button type="button" class="btn btn-primary btn-sm btn-toolbar-save" id="builder-save-btn" onclick="saveCurrentInvoice()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+              Save Invoice
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtle Hairline Divider -->
+        <div class="toolbar-tier-divider"></div>
+
+        <!-- Tier 2: Party Autocomplete & Metadata Controls -->
+        <div class="toolbar-tier toolbar-tier-secondary">
+          <div class="tier-left">
+            <!-- Integrated Autocomplete Search Box -->
+            <div class="party-autocomplete-wrap">
+              <div class="search-input-wrap" id="party-search-input-wrap">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="builder-party-search" placeholder="Search & select party to autofill bill..." oninput="handlePartySearchInput(this)" onfocus="searchPartiesForBuilder()" autocomplete="off">
+                <button type="button" class="search-clear-btn" id="builder-clear-party" onclick="clearBuilderParty()" title="Clear party search">&times;</button>
+              </div>
+              <div class="autocomplete-dropdown" id="builder-party-dropdown"></div>
+            </div>
+
+            <button type="button" class="btn btn-secondary btn-sm" id="builder-add-new-party-btn" onclick="openNewPartyFromBuilder()" title="Register new client or vendor">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              New Party
+            </button>
+          </div>
+
+          <div class="tier-right">
+            <div class="toolbar-date-field">
+              <label for="builder-due-date">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                Payment Due:
+              </label>
+              <input type="date" id="builder-due-date" class="toolbar-date-input">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- The Digital Paper Canvas Container -->
+      <div class="invoice-paper-container">
+        <div class="invoice-paper" id="printable-invoice-paper">
+          
+          <!-- Hidden IDs -->
+          <input type="hidden" id="builder-invoice-id">
+          <input type="hidden" id="builder-party-id">
+          <input type="hidden" id="builder-entity-type" value="client">
+
+          <!-- 1. Header Area -->
+          <header class="invoice-header">
+            <!-- Custom Image Header (if uploaded in settings) -->
+            <div id="paper-image-header" style="display:none;">
+              <img id="paper-header-img" src="" alt="Company Header Banner">
+            </div>
+
+            <!-- Standard Typography Header (Default) -->
+            <div id="paper-text-header">
+              <div class="header-top-meta">
+                <div class="tagline-badge" id="paper-tagline">शासकीय आर्डर सप्लायर्स</div>
+                <div class="gstin-badge">GST : <span id="paper-gstin">23AHUPA8808P1ZQ</span></div>
+              </div>
+              <h1 class="company-brand-title" id="paper-company-name">Agrawal Stationery & Printers</h1>
+              <p class="company-sub-line">
+                <span id="paper-address">कन्हैया हजारी का बाड़ा माधवगंज, विदिशा (म.प्र.) 464001</span>, 
+                मोबा. <span id="paper-mobile">94065 50160</span>
+              </p>
+              <div class="header-divider-line"></div>
+            </div>
+          </header>
+
+          <!-- 2. Party & Bill Information Box -->
+          <div class="invoice-meta-card">
+            <!-- Left Half: Party Details -->
+            <div class="meta-side party-side">
+              <div class="party-autofill-hint no-print">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <span>Select from top search box to autofill</span>
+              </div>
+              <div class="meta-field-row">
+                <span class="meta-field-label">Party :</span>
+                <textarea id="builder-party-name" class="paper-input paper-input-locked" rows="2" placeholder="Search & select party above to fill name and address" readonly tabindex="-1" onclick="focusPartySearch('Party Name & Address')" title="Click top search box to select and autofill party details"></textarea>
+              </div>
+              <div class="meta-field-row">
+                <span class="meta-field-label">Mobile No. :</span>
+                <input type="text" id="builder-party-mobile" class="paper-input paper-input-locked" placeholder="Autofilled from selected party" readonly tabindex="-1" onclick="focusPartySearch('Mobile Number')" title="Click top search box to select and autofill party details">
+              </div>
+              <div class="meta-field-row">
+                <span class="meta-field-label">GST :</span>
+                <input type="text" id="builder-party-gst" class="paper-input paper-input-locked" placeholder="Autofilled from selected party" readonly tabindex="-1" onclick="focusPartySearch('GSTIN Number')" title="Click top search box to select and autofill party details">
+              </div>
+            </div>
+
+            <!-- Thick Vertical Divider Spine -->
+            <div class="meta-spine-divider"></div>
+
+            <!-- Right Half: Invoice & Order Meta -->
+            <div class="meta-side bill-side">
+              <div class="meta-field-row">
+                <span class="meta-field-label">Order No. :</span>
+                <input type="text" id="builder-order-no" class="paper-input" placeholder="Manual Order No">
+              </div>
+              <div class="meta-field-row">
+                <span class="meta-field-label">Date :</span>
+                <input type="date" id="builder-order-date" class="paper-input">
+              </div>
+              <div class="meta-field-row">
+                <span class="meta-field-label">Invoice No. :</span>
+                <input type="text" id="builder-invoice-no" class="paper-input bold-text" placeholder="e.g. 1042">
+              </div>
+              <div class="meta-field-row">
+                <span class="meta-field-label">Date :</span>
+                <input type="date" id="builder-invoice-date" class="paper-input bold-text">
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Items & Services Table -->
+          <table class="items-table" id="builder-items-table">
+            <thead>
+              <tr>
+                <th width="5%" class="col-sr">SR.</th>
+                <th width="24%" class="col-item-name">ITEM NAME</th>
+                <th width="10%" class="col-unit">UNIT</th>
+                <th width="8%" class="col-qty">QTY.</th>
+                <th width="9%" class="col-rate">RATE</th>
+                <th width="10%" class="col-amount">AMOUNT</th>
+                <th width="7%" class="no-print col-gst-rate">GST %</th>
+                <th width="9%" class="col-cgst">CGST<br>AMOUNT</th>
+                <th width="9%" class="col-sgst">SGST<br>AMOUNT</th>
+                <th width="12%" class="col-total">TOTAL/TAXABLE<br>VALUE</th>
+                <th width="5%" class="no-print act-col col-actions"></th>
+              </tr>
+            </thead>
+            <tbody id="builder-items-tbody">
+              <!-- Item rows dynamically generated -->
+            </tbody>
+            <tfoot>
+              <tr class="totals-summary-row">
+                <td colspan="3" class="text-right"><strong>Total</strong></td>
+                <td id="calc-tot-qty" class="text-center font-bold col-qty">0</td>
+                <td class="col-rate"></td>
+                <td id="calc-tot-amount" class="text-right font-bold col-amount">₹0.00</td>
+                <td class="no-print col-gst-rate"></td>
+                <td id="calc-tot-cgst" class="text-right font-bold col-cgst">₹0.00</td>
+                <td id="calc-tot-sgst" class="text-right font-bold col-sgst">₹0.00</td>
+                <td id="calc-tot-grand" class="text-right font-bold col-total">₹0.00</td>
+                <td class="no-print act-col col-actions"></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <!-- Add Item Row Button (Hidden on Print) -->
+          <div class="add-row-bar no-print">
+            <button class="btn btn-ghost btn-sm" onclick="addInvoiceItemRow()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Add Item Row
+            </button>
+          </div>
+
+          <!-- 4. Footer: Detached Two Cards (Amount in Words & Bank Details / Tax Totals & Signatory) -->
+          <div class="invoice-footer-grid">
+            <!-- Left Card: Amount in Words & Bank Details -->
+            <div class="footer-left-card">
+              <div class="words-line">
+                <span class="words-label">Amount in words :</span> INR <span id="paper-amount-words">Zero Only</span>
+              </div>
+              <div class="words-bank-divider"></div>
+              <div class="bank-details-box">
+                <div class="bank-box-title">Company's Bank Details</div>
+                <div class="bank-rows">
+                  <div class="b-row"><span class="b-lbl">Bank Name</span><span class="b-val">: <strong id="paper-bank-name">BANK OF BARODA</strong></span></div>
+                  <div class="b-row"><span class="b-lbl">A/c No.</span><span class="b-val">: <strong id="paper-account-no">31370500002933</strong></span></div>
+                  <div class="b-row"><span class="b-lbl">Branch & IFS Code</span><span class="b-val">: <strong id="paper-ifsc">VIDISHA & BARB0VIDISH</strong></span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Card: Tax Totals & Signatory Panel -->
+            <div class="footer-right-card">
+              <div class="tax-breakdown-panel">
+                <div class="tax-line-item">
+                  <span class="tax-label">+ Cgst</span>
+                  <span class="tax-value" id="paper-tax-cgst">₹0.00</span>
+                </div>
+                <div class="tax-line-item">
+                  <span class="tax-label">+ Sgst</span>
+                  <span class="tax-value" id="paper-tax-sgst">₹0.00</span>
+                </div>
+              </div>
+
+              <div class="grand-total-banner">
+                <span class="grand-total-label">Grand Total</span>
+                <span class="grand-total-amount" id="paper-tax-grand">₹0.00</span>
+              </div>
+
+              <div class="signatory-panel">
+                <span class="company-sign-title">for <span id="paper-sign-company">AGRAWAL STATIONERY & PRINTERS</span></span>
+                <div class="signature-space"></div>
+                <span class="signatory-title">Authorised Signatory</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Dedicated Multi-Page Print Container (Populated automatically in print only when invoice exceeds 1 page) -->
+      <div id="print-pages-container" class="print-pages-container" aria-hidden="true"></div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= FLOATING BOTTOM DOCK (5 PRIMARY TABS) ================= -->
+  <nav class="bottom-dock no-print" aria-label="Bottom Navigation">
+    <div class="dock-container">
+      <!-- Tab 1: Client Invoices -->
+      <button class="nav-tab" data-page="page-client-dashboard" title="Client Invoices & Analytics">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <span>Client Invoices</span>
+      </button>
+
+      <!-- Tab 2: Clients -->
+      <button class="nav-tab" data-page="page-client-management" title="Client Management">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Clients</span>
+      </button>
+
+      <!-- Tab 3: Home / Main Analytics Dashboard -->
+      <button class="nav-tab active" data-page="page-main-home" title="Main Dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <!-- Tab 4: Vendors -->
+      <button class="nav-tab" data-page="page-vendor-management" title="Vendor Management">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="3" width="15" height="13"/>
+          <polygon points="16 8 20 8 23 11 23 16 16 16 8"/>
+          <circle cx="5.5" cy="18.5" r="2.5"/>
+          <circle cx="18.5" cy="18.5" r="2.5"/>
+        </svg>
+        <span>Vendors</span>
+      </button>
+
+      <!-- Tab 5: Vendor Invoices -->
+      <button class="nav-tab" data-page="page-vendor-dashboard" title="Vendor Invoices & Analytics">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
+          <line x1="8" y1="8" x2="16" y2="8"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+          <line x1="8" y1="16" x2="13" y2="16"/>
+        </svg>
+        <span>Vendor Invoices</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= MODAL: GLOBAL MASTER SETTINGS ================= -->
+  <div id="settings-modal" class="modal-overlay no-print" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Global Master Settings</h2>
+          <p class="modal-subtitle">Details saved here automatically configure all invoices, ledgers, and bank details.</p>
+        </div>
+        <button id="close-settings-btn" class="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="settings-form" class="modal-form">
+        
+        <!-- Tabbed Settings Sections -->
+        <div class="settings-sections">
+          
+          <!-- Section 1: Company Profile -->
+          <div class="form-section">
+            <h4 class="section-heading">1. Company Profile (Header Information)</h4>
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label for="company-name">Company Name <span class="required">*</span></label>
+                <input type="text" id="company-name" class="form-input" required placeholder="e.g. Agrawal Stationery & Printers">
+              </div>
+
+              <div class="form-group">
+                <label for="company-tagline">Tagline (Top Left)</label>
+                <input type="text" id="company-tagline" class="form-input" placeholder="e.g. शासकीय आर्डर सप्लायर्स">
+              </div>
+
+              <div class="form-group">
+                <label for="company-gstin">GST Number (GSTIN)</label>
+                <input type="text" id="company-gstin" class="form-input" placeholder="e.g. 23AHUPA8808P1ZQ">
+              </div>
+
+              <div class="form-group">
+                <label for="company-mobile">Mobile Number</label>
+                <input type="text" id="company-mobile" class="form-input" placeholder="e.g. 94065 50160">
+              </div>
+
+              <div class="form-group full-width">
+                <label for="company-address">Full Address</label>
+                <textarea id="company-address" class="form-textarea" rows="2" placeholder="e.g. कन्हैया हजारी का बाड़ा माधवगंज, विदिशा (म.प्र.) 464001"></textarea>
+              </div>
+
+              <!-- Header Image / Logo Upload -->
+              <div class="form-group full-width">
+                <label>Custom Header Image / Logo Banner (Optional)</label>
+                <input type="file" id="company-header-logo-input" accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none;" onchange="handleLogoUpload(this)">
+                <div class="file-upload-row">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('company-header-logo-input').click()">Choose Banner Image</button>
+                  <button type="button" class="btn btn-ghost btn-sm text-danger" id="btn-remove-logo" style="display:none;" onclick="removeLogoImage()">Remove Image</button>
+                  <span class="file-help-text">If uploaded, replaces the text header on invoices.</span>
+                </div>
+                <div id="logo-preview-box" class="logo-preview-container" style="display:none;">
+                  <img id="logo-preview-img" src="" alt="Header Preview">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Invoice & Tax Defaults -->
+          <div class="form-section">
+            <h4 class="section-heading">2. Invoice & Tax Defaults</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="setting-default-gst">Default GST %</label>
+                <input type="number" id="setting-default-gst" class="form-input" min="0" max="100" placeholder="18">
+              </div>
+
+              <!-- Units Tag Manager -->
+              <div class="form-group full-width">
+                <label>Predefined Units (Measurement)</label>
+                <div class="tag-manager-box" id="units-tag-box">
+                  <div class="tag-chips-wrapper" id="units-chips-wrapper"></div>
+                  <div class="tag-input-row">
+                    <input type="text" class="form-input tag-new-input" id="new-unit-input" placeholder="Type new unit (e.g. Dozen, Rim)...">
+                    <button type="button" class="btn btn-secondary btn-sm tag-add-btn" id="btn-add-unit">+ Add Unit</button>
+                  </div>
+                  <input type="hidden" id="setting-units">
+                </div>
+              </div>
+
+              <!-- Payment Modes Tag Manager -->
+              <div class="form-group full-width">
+                <label>Accepted Payment Modes</label>
+                <div class="tag-manager-box" id="payment-modes-tag-box">
+                  <div class="tag-chips-wrapper" id="payment-modes-chips-wrapper"></div>
+                  <div class="tag-input-row">
+                    <input type="text" class="form-input tag-new-input" id="new-payment-mode-input" placeholder="Type payment mode (e.g. Card, Udhaari)...">
+                    <button type="button" class="btn btn-secondary btn-sm tag-add-btn" id="btn-add-payment-mode">+ Add Mode</button>
+                  </div>
+                  <input type="hidden" id="setting-payment-modes">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Bank Details -->
+          <div class="form-section">
+            <h4 class="section-heading">3. Company Bank Details</h4>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="setting-bank-name">Bank Name</label>
+                <input type="text" id="setting-bank-name" class="form-input" placeholder="e.g. BANK OF BARODA">
+              </div>
+
+              <div class="form-group">
+                <label for="setting-account-no">Account Number</label>
+                <input type="text" id="setting-account-no" class="form-input" placeholder="e.g. 31370500002933">
+              </div>
+
+              <div class="form-group full-width">
+                <label for="setting-ifsc">Branch & IFSC Code</label>
+                <input type="text" id="setting-ifsc" class="form-input" placeholder="e.g. VIDISHA & BARB0VIDISH">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div id="save-status-msg" class="status-message"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancel-settings-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT CLIENT ================= -->
+  <div id="client-modal" class="modal-overlay no-print" aria-hidden="true" role="dialog">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="client-modal-title">Add New Client</h2>
+          <p class="modal-subtitle">Save customer contact, billing, and tax details.</p>
+        </div>
+        <button class="modal-close-btn" onclick="closeClientModal()">&times;</button>
+      </div>
+
+      <form id="client-form" onsubmit="saveClientForm(event)" class="modal-form">
+        <input type="hidden" id="client-form-id">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="client-name">Client / Firm Name <span class="required">*</span></label>
+            <input type="text" id="client-name" class="form-input" required placeholder="e.g. Collectorate Office Vidisha">
+          </div>
+          <div class="form-group">
+            <label for="client-keyword">Unique Search Keyword <span class="required">*</span></label>
+            <input type="text" id="client-keyword" class="form-input" required placeholder="e.g. collectorate">
+          </div>
+          <div class="form-group">
+            <label for="client-contact">Contact Person</label>
+            <input type="text" id="client-contact" class="form-input" placeholder="e.g. Shri R. K. Sharma">
+          </div>
+          <div class="form-group">
+            <label for="client-mobile">Mobile Number</label>
+            <input type="text" id="client-mobile" class="form-input" placeholder="e.g. 98260 12345">
+          </div>
+          <div class="form-group">
+            <label for="client-email">Email Address</label>
+            <input type="email" id="client-email" class="form-input" placeholder="e.g. client@mp.gov.in">
+          </div>
+          <div class="form-group">
+            <label for="client-gstin">GSTIN</label>
+            <input type="text" id="client-gstin" class="form-input" placeholder="e.g. 23AAAAA0000A1Z5">
+          </div>
+          <div class="form-group full-width">
+            <label for="client-address">Billing Address</label>
+            <textarea id="client-address" class="form-textarea" rows="2" placeholder="Full billing address"></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label for="client-notes">Description / Remarks</label>
+            <textarea id="client-notes" class="form-textarea" rows="2" placeholder="Payment terms, special notes..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeClientModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT VENDOR ================= -->
+  <div id="vendor-modal" class="modal-overlay no-print" aria-hidden="true" role="dialog">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="vendor-modal-title">Add New Vendor</h2>
+          <p class="modal-subtitle">Save supplier contact, billing, and tax details.</p>
+        </div>
+        <button class="modal-close-btn" onclick="closeVendorModal()">&times;</button>
+      </div>
+
+      <form id="vendor-form" onsubmit="saveVendorForm(event)" class="modal-form">
+        <input type="hidden" id="vendor-form-id">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="vendor-name">Vendor / Supplier Name <span class="required">*</span></label>
+            <input type="text" id="vendor-name" class="form-input" required placeholder="e.g. Orient Paper Mills Ltd">
+          </div>
+          <div class="form-group">
+            <label for="vendor-keyword">Unique Search Keyword <span class="required">*</span></label>
+            <input type="text" id="vendor-keyword" class="form-input" required placeholder="e.g. orient">
+          </div>
+          <div class="form-group">
+            <label for="vendor-contact">Contact Person</label>
+            <input type="text" id="vendor-contact" class="form-input" placeholder="e.g. Sales Manager">
+          </div>
+          <div class="form-group">
+            <label for="vendor-mobile">Mobile Number</label>
+            <input type="text" id="vendor-mobile" class="form-input" placeholder="e.g. 94250 56789">
+          </div>
+          <div class="form-group">
+            <label for="vendor-email">Email Address</label>
+            <input type="email" id="vendor-email" class="form-input" placeholder="e.g. sales@orientpaper.com">
+          </div>
+          <div class="form-group">
+            <label for="vendor-gstin">GSTIN</label>
+            <input type="text" id="vendor-gstin" class="form-input" placeholder="e.g. 23BBBBB1111B1Z2">
+          </div>
+          <div class="form-group full-width">
+            <label for="vendor-address">Billing Address</label>
+            <textarea id="vendor-address" class="form-textarea" rows="2" placeholder="Full supplier address"></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label for="vendor-notes">Description / Remarks</label>
+            <textarea id="vendor-notes" class="form-textarea" rows="2" placeholder="Supply categories, bank references..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeVendorModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Vendor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: UNIFIED LEDGER PAYMENT WIZARD ================= -->
+  <div id="payment-modal" class="modal-overlay no-print" aria-hidden="true" role="dialog">
+    <div class="modal-container modal-payment-wizard">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="payment-modal-title">Record Payment</h2>
+          <p class="modal-subtitle" id="payment-modal-subtitle">Party Ledger Settlement & Knock-off</p>
+        </div>
+        <button class="modal-close-btn" onclick="closePaymentModal()">&times;</button>
+      </div>
+
+      <form id="payment-form" onsubmit="savePaymentForm(event)" class="modal-form">
+        <input type="hidden" id="payment-party-id">
+        <input type="hidden" id="payment-entity-type">
+        <input type="hidden" id="payment-selected-type" value="against_bills">
+
+        <!-- Party Info & Current Balance Bar -->
+        <div class="modal-party-bar" id="payment-party-bar">
+          <div class="mp-party-info">
+            <span class="category-pill" id="payment-party-badge" style="margin: 0; font-size: 11px;">Client</span>
+            <strong id="payment-party-name" style="font-size: 14px;">Party Name</strong>
+          </div>
+          <div class="mp-party-balance">
+            <span class="mp-bal-lbl">Current Outstanding:</span>
+            <strong class="mp-bal-val" id="payment-party-out-bal">₹0.00</strong>
+          </div>
+        </div>
+
+        <!-- 4 Payment Category Selector Pills -->
+        <div class="pay-type-section">
+          <label class="form-label font-bold" style="margin-bottom: 8px; display: block; font-size: 12px; color: var(--color-charcoal);">Payment Category</label>
+          <div class="pay-type-pills" id="pay-type-pills">
+            <button type="button" class="pay-type-pill active" data-type="against_bills" onclick="setPaymentType('against_bills')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              Against Bills
+            </button>
+            <button type="button" class="pay-type-pill" data-type="advance" onclick="setPaymentType('advance')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+              Advance Payment
+            </button>
+            <button type="button" class="pay-type-pill" data-type="return" onclick="setPaymentType('return')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+              Return / Refund
+            </button>
+            <button type="button" class="pay-type-pill" data-type="no_bill" onclick="setPaymentType('no_bill')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="6" y1="12" x2="18" y2="12"></line></svg>
+              No Bill (On Account)
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Amount, Date & Mode Grid -->
+        <div class="form-grid" style="margin-bottom: 16px;">
+          <div class="form-group">
+            <label for="payment-amount">Payment Amount (₹) <span class="required">*</span></label>
+            <input type="number" step="0.01" id="payment-amount" class="form-input bold-text" required placeholder="0.00" oninput="handlePaymentAmountChange()">
+          </div>
+          <div class="form-group">
+            <label for="payment-date">Payment Date <span class="required">*</span></label>
+            <input type="date" id="payment-date" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label for="payment-mode">Payment Mode</label>
+            <select id="payment-mode" class="form-select">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer (NEFT/RTGS)</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic Mode 1: Against Bills Section -->
+        <div id="section-against-bills" class="payment-sub-section">
+          <div class="pending-bills-header">
+            <div>
+              <h4 class="pb-title">Select Bills to Settle</h4>
+              <p class="pb-subtitle">Select invoices to allocate and knock off</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="autoAllocatePayment()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Auto-Allocate Amount
+            </button>
+          </div>
+          
+          <div class="pending-bills-table-scroll">
+            <table class="data-table bills-knockoff-table" id="pending-bills-table">
+              <thead>
+                <tr>
+                  <th width="36" class="text-center">
+                    <input type="checkbox" id="select-all-bills-cb" onchange="toggleSelectAllBills(this.checked)">
+                  </th>
+                  <th>Invoice #</th>
+                  <th>Date</th>
+                  <th class="text-right">Total Bill</th>
+                  <th class="text-right">Balance Due</th>
+                  <th class="text-right" width="130">Pay Allocation (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="pending-bills-tbody">
+                <!-- Dynamically rendered -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Allocation Summary Bar -->
+          <div class="allocation-summary-bar" id="allocation-summary-bar">
+            <div class="alloc-metric">
+              <span class="alloc-lbl">Entered:</span>
+              <strong class="alloc-val" id="alloc-entered-val">₹0.00</strong>
+            </div>
+            <div class="alloc-metric">
+              <span class="alloc-lbl">Allocated:</span>
+              <strong class="alloc-val text-success" id="alloc-allocated-val">₹0.00</strong>
+            </div>
+            <div class="alloc-metric">
+              <span class="alloc-lbl">Unallocated / Advance:</span>
+              <strong class="alloc-val" id="alloc-unallocated-val">₹0.00</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Mode 2: Advance Helper -->
+        <div id="section-advance-helper" class="payment-helper-banner" style="display: none;">
+          <div class="helper-banner-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+          </div>
+          <div class="helper-banner-content">
+            <strong>Advance Payment Mode</strong>
+            <p>This payment will be credited directly to the party's ledger balance as an advance deposit without linking to any immediate bill. Future invoices will knock off against this balance.</p>
+          </div>
+        </div>
+
+        <!-- Dynamic Mode 3: Return Helper -->
+        <div id="section-return-helper" class="payment-helper-banner" style="display: none;">
+          <div class="helper-banner-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+          </div>
+          <div class="helper-banner-content">
+            <strong>Goods Return / Refund Adjustment</strong>
+            <p>Records a credit/debit adjustment for returned materials or refunded payments. Directly reduces the party's outstanding balance on their ledger statement.</p>
+          </div>
+        </div>
+
+        <!-- Dynamic Mode 4: No Bill Helper -->
+        <div id="section-nobill-helper" class="payment-helper-banner" style="display: none;">
+          <div class="helper-banner-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="6" y1="12" x2="18" y2="12"></line></svg>
+          </div>
+          <div class="helper-banner-content">
+            <strong>No Bill / On-Account Payment</strong>
+            <p>Lump-sum payment (खाते में जमा) credited directly to the party's ledger without tagging to specific bill numbers. The overall outstanding balance is immediately reduced.</p>
+          </div>
+        </div>
+
+        <!-- Reference & Notes Grid -->
+        <div class="form-grid" style="margin-top: 14px;">
+          <div class="form-group full-width">
+            <label for="payment-ref">Reference No / UTR / Cheque No / Challan No</label>
+            <input type="text" id="payment-ref" class="form-input" placeholder="e.g. UTR26091800123 or Chq #004521 or Return Challan #12">
+          </div>
+          <div class="form-group full-width">
+            <label for="payment-notes">Notes / Remarks</label>
+            <input type="text" id="payment-notes" class="form-input" placeholder="e.g. Cleared 2 bills with remaining advance / partial payment">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closePaymentModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="payment-submit-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Save Payment & Update Ledger
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Kruti Dev (Remington) Interactive Keyboard Guide Modal -->
+  <div id="modal-kd-guide" class="modal-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="kd-guide-title">
+    <div class="modal-container kd-guide-modal-container">
+      <div class="modal-header">
+        <div class="kd-guide-header-text">
+          <h2 class="modal-title" id="kd-guide-title">
+            <span>⌨️</span> कृती देव (Kruti Dev 010) रेमिंगटन कीबोर्ड गाइड
+          </h2>
+          <p class="modal-subtitle">
+            शॉर्टकट: <strong>Ctrl + G</strong> से भाषा (EN ⇄ कृती देव) बदलें • सभी की (Keys) सीधे यूनिकोड टाइप करती हैं
+          </p>
+        </div>
+        <button type="button" class="modal-close-btn kd-modal-close" aria-label="Close Guide">✕</button>
+      </div>
+
+      <div class="modal-body kd-guide-body">
+        <!-- 4 Golden Rules Box -->
+        <div class="kd-rules-banner">
+          <div class="kd-rule-item">
+            <span class="kd-rule-badge">1</span>
+            <div><strong>छोटी 'ि' मात्रा:</strong> व्यंजन से <em>पहले</em> <code>f</code> दबाएँ (उदा. <code>f + d</code> = <strong>कि</strong>, <code>f + D + r</code> = <strong>क्ति</strong>)</div>
+          </div>
+          <div class="kd-rule-item">
+            <span class="kd-rule-badge">2</span>
+            <div><strong>खड़ी पाई (k) नियम:</strong> <code>[</code> = ख् ➔ <code>[ + k</code> = <strong>ख</strong> ➔ <code>[ + k + k</code> = <strong>खा</strong> (ध: <code>/k</code>, थ: <code>Fk</code>, भ: <code>Hk</code>, श: <code>'k</code>)</div>
+          </div>
+          <div class="kd-rule-item">
+            <span class="kd-rule-badge">3</span>
+            <div><strong>पदेन '्र' (z) व रेफ़ 'र्' (Z):</strong> पदेन <code>z</code> (उदा. <code>x+z</code> = <strong>ग्र</strong>), ऊपर उड़ने वाला रेफ़ <code>Shift+Z</code> (उदा. <code>d+k+;+Z</code> = <strong>कार्य</strong>)</div>
+          </div>
+          <div class="kd-rule-item">
+            <span class="kd-rule-badge">4</span>
+            <div><strong>स्वर निर्माण:</strong> <code>v</code> = अ, <code>vk</code> = आ, <code>vks</code> = ओ, <code>vkS</code> = औ, <code>,</code> = ए, <code>,s</code> = ऐ, <code>m</code> = उ, <code>mw</code> = ऊ, <code>b</code> = इ, <code>bZ</code> = ई</div>
+          </div>
+        </div>
+
+        <!-- Real-world ERP Words Cheatsheet -->
+        <h3 class="kd-section-title">व्यापारिक शब्द शॉर्टकट (Agrawal ERP Terms)</h3>
+        <div class="kd-words-grid">
+          <div class="kd-word-card">
+            <span class="kd-word-hi">अग्रवाल</span>
+            <code class="kd-word-keys">vxzoky</code>
+          </div>
+          <div class="kd-word-card">
+            <span class="kd-word-hi">स्टेशनरी</span>
+            <code class="kd-word-keys">LVs'kujh</code>
+          </div>
+          <div class="kd-word-card">
+            <span class="kd-word-hi">प्रिंटर्स</span>
+            <code class="kd-word-keys">fizaVlZ</code>
+          </div>
+          <div class="kd-word-card">
+            <span class="kd-word-hi">श्री</span>
+            <code class="kd-word-keys">Jh</code>
+          </div>
+          <div class="kd-word-card">
+            <span class="kd-word-hi">खाता बही</span>
+            <code class="kd-word-keys">[kkrk cgh</code>
+          </div>
+          <div class="kd-word-card">
+            <span class="kd-word-hi">बिल</span>
+            <code class="kd-word-keys">fcy</code>
+          </div>
+          <div class="kd-word-card">
+            <span class="kd-word-hi">चालान</span>
+            <code class="kd-word-keys">pkyku</code>
+          </div>
+          <div class="kd-word-card">
+            <span class="kd-word-hi">उधारी</span>
+            <code class="kd-word-keys">m/kkjh</code>
+          </div>
+          <div class="kd-word-card">
+            <span class="kd-word-hi">जमा</span>
+            <code class="kd-word-keys">tek</code>
+          </div>
+          <div class="kd-word-card">
+            <span class="kd-word-hi">विदिशा</span>
+            <code class="kd-word-keys">fofn'kk</code>
+          </div>
+          <div class="kd-word-card">
+            <span class="kd-word-hi">भोपाल</span>
+            <code class="kd-word-keys">Hkksiky</code>
+          </div>
+          <div class="kd-word-card">
+            <span class="kd-word-hi">नमस्ते</span>
+            <code class="kd-word-keys">ueLrs</code>
+          </div>
+        </div>
+
+        <!-- Full Key Reference Table (4 Rows) -->
+        <h3 class="kd-section-title">संपूर्ण कीबोर्ड मैप (All Keys & Shift)</h3>
+        <div class="kd-table-responsive">
+          <table class="kd-map-table">
+            <thead>
+              <tr>
+                <th>पंक्ति (Row)</th>
+                <th>कुंजी (Key)</th>
+                <th>सामान्य (Normal)</th>
+                <th>शिफ्ट (Shift)</th>
+                <th>उदाहरण / टिप्पणी</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td rowspan="4"><strong>होम रो (Home Row)</strong></td>
+                <td><code>A S D F G</code></td>
+                <td><code>a</code> = ं, <code>s</code> = े, <code>d</code> = क, <code>f</code> = ि, <code>g</code> = ह</td>
+                <td><code>A</code> = ।, <code>S</code> = ै, <code>D</code> = क्, <code>F</code> = थ्, <code>G</code> = ळ</td>
+                <td><code>f+d</code> = कि, <code>Fk</code> = थ, <code>gSA</code> = है।</td>
+              </tr>
+              <tr>
+                <td><code>H J K L ; '</code></td>
+                <td><code>h</code> = ी, <code>j</code> = र, <code>k</code> = ा, <code>l</code> = स, <code>;</code> = य, <code>'</code> = श्</td>
+                <td><code>H</code> = भ्, <code>J</code> = श्र, <code>K</code> = ज्ञ, <code>L</code> = स्, <code>:</code> = रू, <code>"</code> = ष्</td>
+                <td><code>Hk</code> = भ, <code>'k</code> = श, <code>Jh</code> = श्री</td>
+              </tr>
+              <tr>
+                <td rowspan="2"><strong>ऊपरी पंक्ति (Top Row)</strong></td>
+                <td><code>Q W E R T Y</code></td>
+                <td><code>q</code> = ु, <code>w</code> = ू, <code>e</code> = म, <code>r</code> = त, <code>t</code> = ज, <code>y</code> = ल</td>
+                <td><code>Q</code> = फ, <code>W</code> = ँ, <code>E</code> = म्, <code>R</code> = त्, <code>T</code> = ज्, <code>Y</code> = ल्</td>
+                <td><code>dqy</code> = कुल, <code>mw</code> = ऊ, <code>W</code> = चाँद</td>
+              </tr>
+              <tr>
+                <td><code>U I O P [ ] \</code></td>
+                <td><code>u</code> = न, <code>i</code> = प, <code>o</code> = व, <code>p</code> = च, <code>[</code> = ख्, <code>]</code> = ,, <code>\</code> = .</td>
+                <td><code>U</code> = न्, <code>I</code> = प्, <code>O</code> = व्, <code>P</code> = च्, <code>{</code> = क्ष, <code>}</code> = द्व, <code>|</code> = द्य</td>
+                <td><code>[kkrk</code> = खाता, <code>fo|k</code> = विद्या</td>
+              </tr>
+              <tr>
+                <td rowspan="2"><strong>निचली पंक्ति (Bottom Row)</strong></td>
+                <td><code>Z X C V B</code></td>
+                <td><code>z</code> = ्र, <code>x</code> = ग, <code>c</code> = ब, <code>v</code> = अ, <code>b</code> = इ</td>
+                <td><code>Z</code> = र्, <code>X</code> = ग्, <code>C</code> = ब्, <code>V</code> = ट, <code>B</code> = ठ</td>
+                <td><code>vxzoky</code> = अग्रवाल, <code>dk;Z</code> = कार्य</td>
+              </tr>
+              <tr>
+                <td><code>N M , . /</code></td>
+                <td><code>n</code> = द, <code>m</code> = उ, <code>,</code> = ए, <code>.</code> = ण्, <code>/</code> = ध्</td>
+                <td><code>N</code> = छ, <code>M</code> = ड, <code>&lt;</code> = ढ, <code>&gt;</code> = झ, <code>?</code> = घ्</td>
+                <td><code>,d</code> = एक, <code>m/kkjh</code> = उधारी, <code>/k</code> = ध</td>
+              </tr>
+              <tr>
+                <td><strong>नंबर पंक्ति (Number Row)</strong></td>
+                <td><code>\` 1 2 3 4 5 6 7 8 9 0 - =</code></td>
+                <td><code>\`</code> = ़ (नुक्ता), <code>-</code> = ऋ, <code>=</code> = त्र, <code>1-0</code> = 1-0</td>
+                <td><code>~</code> = ्, <code>#</code> = रु, <code>%</code> = ः, <code>)</code> = द्ध, <code>+</code> = ऋ</td>
+                <td><code>t\`</code> = ज़, <code>#i;s</code> = रुपये, <code>=</code> = त्र</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Essential Alt Codes -->
+        <h3 class="kd-section-title">विशेष ऑल्ट कोड्स (Alt + Numpad Codes)</h3>
+        <div class="kd-alt-grid">
+          <div class="kd-alt-chip"><code>Alt + 0216</code> = <strong>क्र</strong></div>
+          <div class="kd-alt-chip"><code>Alt + 0225</code> = <strong>द्ध</strong></div>
+          <div class="kd-alt-chip"><code>Alt + 0226</code> = <strong>द्य</strong></div>
+          <div class="kd-alt-chip"><code>Alt + 0227</code> = <strong>त्त</strong></div>
+          <div class="kd-alt-chip"><code>Alt + 0224</code> = <strong>क्त</strong></div>
+          <div class="kd-alt-chip"><code>Alt + 0233</code> = <strong>ट्र</strong></div>
+          <div class="kd-alt-chip"><code>Alt + 0204</code> = <strong>ष्ट</strong></div>
+          <div class="kd-alt-chip"><code>Alt + 0165</code> = <strong>ञ</strong></div>
+          <div class="kd-alt-chip"><code>Alt + 0179</code> = <strong>ङ</strong></div>
+          <div class="kd-alt-chip"><code>Alt + 0035</code> = <strong>रु</strong></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="kd-footer-hint">
+          <kbd class="kd-kbd">Esc</kbd>
+          <span>दबाकर बंद करें</span>
+        </div>
+        <button type="button" class="kd-modal-done-btn kd-modal-close">समझ गया (Got it)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <!-- Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
