@@ -7,8 +7,8 @@
 // ================= SUPABASE CLOUD CONFIGURATION =================
 // Configure your Supabase Project URL and Anon Public Key below:
 const SUPABASE_CONFIG = {
-  url: 'https://uzbqnrsvcwymgbfuuqbv.supabase.co', // e.g. 'https://xyzcompany.supabase.co'
-  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6YnFucnN2Y3d5bWdiZnV1cWJ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0NzA4MjEsImV4cCI6MjEwODA0NjgyMX0.PEuKr2-wUP2v2Z1TC63mmcbJn3qHTMRVGiupNf_qbcU'  // e.g. 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+  url: 'https://occowdvythbhdugrcwhu.supabase.co', // e.g. 'https://xyzcompany.supabase.co'
+  key: 'sb_publishable_tqqXgM5CD09JxijsM22ipg_tngTUGLE'  // e.g. 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
 };
 
 // ================= STORAGE KEYS =================
